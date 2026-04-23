@@ -1,0 +1,32 @@
+[package]
+name = "stackchan-local-gateway"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0"
+axum = { version = "0.8", features = ["ws", "macros"] }
+base64 = "0.22"
+bytes = "1.10"
+chrono = { version = "0.4", features = ["clock"] }
+futures-util = "0.3"
+hex = "0.4"
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+rumqttc = "0.24"
+rumqttd = { version = "0.20.0", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+shiguredo_opus = { version = "2026.1.0", features = ["source-build"] }
+thiserror = "2.0"
+tokio = { version = "1.45", features = ["full"] }
+tower-http = { version = "0.6", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+uuid = { version = "1.18", features = ["v4", "serde"] }
+aes = "0.8"
+ctr = "0.9"
+
+[dev-dependencies]
+tokio = { version = "1.45", features = ["full"] }
+tokio-tungstenite = "0.29"

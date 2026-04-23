@@ -1,0 +1,71 @@
+[tools]
+rust = "1.95.0"
+cmake = "4.1.2"
+usage = "latest"
+
+[env]
+_.file = "config/gateway.env.example"
+
+[tasks.setup]
+description = "Install local toolchain dependencies and Rust llvm-tools"
+run = """
+./scripts/setup-rust-llvm-tools.sh
+"""
+
+[tasks.doctor]
+description = "Show the rust toolchain and sysroot used by mise"
+run = """
+echo "cargo: $(which cargo)"
+echo "rustc: $(which rustc)"
+echo "rustc version: $(rustc --version)"
+SYSROOT="$(rustc --print sysroot)"
+echo "sysroot: ${SYSROOT}"
+ls -la "${SYSROOT}/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/llvm-nm"
+ls -la "${SYSROOT}/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/llvm-objcopy"
+"""
+
+[tasks.gateway-fmt]
+description = "Format the Rust gateway"
+dir = "gateway"
+run = "cargo fmt"
+
+[tasks.gateway-check]
+description = "Type-check the Rust gateway"
+dir = "gateway"
+depends = ["setup"]
+run = "cargo check"
+
+[tasks.gateway-test]
+description = "Run the Rust gateway tests"
+dir = "gateway"
+depends = ["setup"]
+run = "cargo test"
+
+[tasks.gateway-run]
+description = "Run the Rust gateway"
+dir = "gateway"
+depends = ["setup"]
+run = "cargo run"
+
+[tasks.dev]
+description = "Run gateway + speech and optionally oMLX in one terminal"
+depends = ["setup"]
+run = "bash ./scripts/dev-stack.sh"
+
+[tasks.speech-build]
+description = "Build the Swift speech sidecar"
+dir = "speech"
+run = "swift build"
+
+[tasks.speech-run]
+description = "Run the Swift speech sidecar"
+dir = "speech"
+run = "swift run StackChanSpeech"
+
+[tasks.broker-run]
+description = "Run Mosquitto with the local config"
+run = "mosquitto -c config/mosquitto/mosquitto.conf"
+
+[tasks.check]
+description = "Run the local stack verification checks"
+depends = ["doctor", "speech-build", "gateway-check", "gateway-test"]

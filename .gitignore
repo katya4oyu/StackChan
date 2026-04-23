@@ -1,2 +1,6 @@
 .DS_Store
 .idea/
+local/gateway/target/
+local/speech/.build/
+local/logs/
+local/.env

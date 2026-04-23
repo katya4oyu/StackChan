@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StackChan Local Emulator</title>
+    <link rel="stylesheet" href="/emulator.css" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <main class="console">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">StackChan Local Emulator</p>
+          <h1>Voice Loop Lab</h1>
+          <p class="lede">接続して、録音して、返答を確認する。</p>
+        </div>
+        <div class="status-strip">
+          <span class="pill" id="connectionPill">未接続</span>
+          <span class="pill" id="phasePill">idle</span>
+          <span class="pill session-pill" id="sessionPill">session: -</span>
+        </div>
+      </header>
+
+      <section class="layout">
+        <aside class="device-column">
+          <section class="device-stage">
+            <div class="device-frame">
+              <div class="stackchan-shell">
+                <div class="stackchan-head" id="stackchanHead">
+                  <div class="face-panel" id="facePanel">
+                    <div class="eyes">
+                      <span class="eye left"></span>
+                      <span class="eye right"></span>
+                    </div>
+                    <div class="mouth" id="mouth"></div>
+                  </div>
+                  <div class="badge">
+                    <span>LED</span>
+                    <strong id="ledValue">#ff6a3d</strong>
+                  </div>
+                </div>
+                <div class="neck"></div>
+                <div class="base">
+                  <div class="base-readout">
+                    <span>yaw <strong id="yawValue">0</strong></span>
+                    <span>pitch <strong id="pitchValue">0</strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="device-note">
+              <span class="step-dot">1</span>
+              <p>まず右上の <strong>接続</strong>、次に <strong>録音開始</strong>、話したら <strong>録音停止</strong>。</p>
+            </div>
+          </section>
+        </aside>
+
+        <section class="workspace">
+          <section class="panel connection-panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="section-kicker">Connection</p>
+                <h2>Gateway 接続</h2>
+              </div>
+              <div class="inline-meta">
+                <span>WS <strong id="wsUrlValue">-</strong></span>
+                <span>Token <strong id="tokenValue">-</strong></span>
+              </div>
+            </div>
+
+            <div class="connection-grid">
+              <label class="span-2">
+                OTA URL
+                <input id="otaUrl" type="text" />
+              </label>
+              <label>
+                Device ID
+                <input id="deviceId" type="text" value="browser-stackchan" />
+              </label>
+              <label>
+                Client ID
+                <input id="clientId" type="text" value="emulator-client" />
+              </label>
+            </div>
+
+            <div class="button-row emphasis">
+              <button id="connectButton" class="primary">接続</button>
+              <button id="disconnectButton">切断</button>
+              <button id="refreshSessionButton">状態更新</button>
+            </div>
+
+            <div class="session-bar">
+              <span>Session</span>
+              <strong id="sessionValue">-</strong>
+            </div>
+          </section>
+
+          <section class="panel conversation-panel">
+            <div class="panel-head">
+              <div>
+                <p class="section-kicker">Conversation</p>
+                <h2>STT → LLM → TTS</h2>
+              </div>
+              <div class="states">
+                <span>STT <strong id="sttState">-</strong></span>
+                <span>LLM <strong id="llmState">-</strong></span>
+                <span>TTS <strong id="ttsState">-</strong></span>
+              </div>
+            </div>
+
+            <div class="mic-strip">
+              <button id="micStartButton" class="primary">録音開始</button>
+              <button id="micStopButton">録音停止</button>
+              <p class="microcopy">マイクは `録音開始 -> 話す -> 録音停止`。接続前は動きません。</p>
+            </div>
+
+            <div class="bubbles" id="conversationBubbles">
+              <article class="bubble assistant">
+                <span class="bubble-label">assistant</span>
+                <p>接続後に録音を止めると、ここに STT / LLM / TTS の結果が並びます。</p>
+              </article>
+            </div>
+
+            <div class="text-row">
+              <label class="text-input-wrap">
+                Text Shortcut
+                <textarea id="textInput" rows="2" placeholder="マイクではなく文で試したい時だけ使います"></textarea>
+              </label>
+              <button id="sendTextButton" class="ghost-accent">送信</button>
+            </div>
+          </section>
+
+          <section class="advanced-stack">
+            <details class="panel advanced-panel camera-panel">
+              <summary class="panel-summary">
+                <span>Camera</span>
+                <span class="summary-hint">preview / snapshot</span>
+              </summary>
+              <div class="camera-stage">
+                <video id="cameraPreview" playsinline autoplay muted></video>
+                <canvas id="snapshotCanvas" hidden></canvas>
+                <img id="snapshotImage" alt="snapshot preview" />
+              </div>
+              <div class="button-row">
+                <button id="cameraStartButton">カメラ ON</button>
+                <button id="cameraStopButton">カメラ OFF</button>
+                <button id="snapshotButton" class="ghost-accent">スナップショット</button>
+              </div>
+            </details>
+
+            <details class="panel advanced-panel tools-panel">
+              <summary class="panel-summary">
+                <span>MCP Tools</span>
+                <span class="summary-hint">device / external</span>
+              </summary>
+              <div class="tool-columns">
+                <div>
+                  <h3>Device-side</h3>
+                  <div id="deviceTools" class="tool-list"></div>
+                </div>
+                <div>
+                  <h3>External</h3>
+                  <div id="externalTools" class="tool-list"></div>
+                </div>
+              </div>
+            </details>
+
+            <details class="panel advanced-panel log-panel">
+              <summary class="panel-summary">
+                <span>Event Log</span>
+                <span class="summary-hint">debug trace</span>
+              </summary>
+              <div id="logList" class="log-list"></div>
+            </details>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="/emulator.js" defer></script>
+  </body>
+</html>
